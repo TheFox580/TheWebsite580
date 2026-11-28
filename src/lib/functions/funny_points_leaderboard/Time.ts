@@ -7,7 +7,7 @@ export function timeToGo(date: Date): string {
   // Allow for previous times
   var sign = diff < 0 ? "-" : "";
   if (diff < 0) {
-    return "Resets soon";
+    return "Season is over";
   }
   diff = Math.abs(diff);
 
