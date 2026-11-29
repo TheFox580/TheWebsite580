@@ -17,7 +17,7 @@
     const current_streams: Stream[] = $state(data.current_streams);
     const next_streams: Stream[] = $state(data.next_streams);
 
-    let menu: string = $state("edit");
+    let menu: string = $state("scheduled");
     let message_added: string = $state("")
 
     const backend_url = dev ? "http://localhost:8787" : "https://backend.thefox580.me"
