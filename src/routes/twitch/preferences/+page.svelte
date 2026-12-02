@@ -36,11 +36,11 @@
     <title>Editing Chat Preferences</title>
 </svelte:head>
 
-<div class="w-full h-screen flex bg-black text-white">
+<div class="w-full h-screen flex bg-mocha-bg text-mocha-text">
 
     {#if !data.session || !data.session.provider === 'twitch-sub'}
         <div class="w-full flex flex-col justify-center items-center">
-            <span class="text-2xl text-center text-white">You are signed out</span>
+            <span class="text-2xl text-center text-mocha-text">You are signed out</span>
             <SignIn
                 provider={data.providerMap.find(
                     (provider) => provider.id === "twitch-sub",
@@ -58,7 +58,7 @@
     {:else}
         <div class="w-full h-full flex flex-col">
             <div class="w-full h-6 flex justify-center items-center my-5">
-                <span class="mr-5 text-center text-white"
+                <span class="mr-5 text-center text-mocha-text"
                     >Signed in as {data.session.user.name} | {data.is_subbed ? `Tier ${data.is_subbed} Sub` : "Not Subscribed"}</span
                 >
                 <SignOut
@@ -103,7 +103,7 @@
                     >Message Font*: </a>
                     <input
                         disabled={data.is_subbed ? "" : "disabled"}
-                        class="border-white text-center border-2 rounded-full px-1 w-80 {data.is_subbed ? "" : "cursor-not-allowed"}"
+                        class="border-mocha-border text-center border-2 rounded-full px-1 w-80 {data.is_subbed ? "" : "cursor-not-allowed"}"
                         title="{data.is_subbed ? "Change Message Font" : "You must be subscribed to change your message font"}"
                         type="text"
                         bind:value={preferences.message_font}
@@ -115,7 +115,7 @@
                         bind:value={preferences.tts_voice.en}
                         name="english_tts_voice"
                         id="english_tts_voice"
-                        class="text-center text-xl border-2 border-white w-80 rounded-full mx-2"
+                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
                     >
                         {#each english_tts_voices as tts_voice}
                             <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
@@ -128,7 +128,7 @@
                         bind:value={preferences.tts_voice.fr}
                         name="english_tts_voice"
                         id="english_tts_voice"
-                        class="text-center text-xl border-2 border-white w-80 rounded-full mx-2"
+                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
                     >
                         {#each french_tts_voices as tts_voice}
                             <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
