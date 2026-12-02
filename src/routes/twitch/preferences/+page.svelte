@@ -157,7 +157,7 @@
                 </div>
                 <div class="flex flew-col items-center justify-center my-2">
                     <button
-                        class="py-2 px-2 rounded-full cursor-pointer bg-green-500"
+                        class="py-2 px-2 rounded-full cursor-pointer bg-green-500 text-white"
                         onclick={() => {
                         savePreferences();
                         }}>Save Preferences</button>
