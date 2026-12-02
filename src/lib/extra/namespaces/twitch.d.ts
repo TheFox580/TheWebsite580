@@ -4,7 +4,8 @@ declare namespace Twitch {
 		width: string | number;
 		height: string | number;
 		autoplay?: boolean;
-		muted?: boolean;
+    muted?: boolean;
+    layout?: string;
 		parent: string | string[];
 		playsinline?: boolean;
 	}

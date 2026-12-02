@@ -14,8 +14,9 @@
             parent: [],
             autoplay: true,
             muted: true,
-            width: 1236,
-            height: 504,
+            width: 960,
+            height: 540,
+            layout: "video",
             channel: username,
           });
     })
