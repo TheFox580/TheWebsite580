@@ -9,7 +9,8 @@ export const load: PageServerLoad = async ({ locals }) => {
   const session = await locals.auth();
 
   let preferences: ChatterPreferences = {
-    id: "0",
+    user_id: "0",
+    user_name: "",
     background_color: "#000000",
     message_color: "#ffffff",
     message_font: "",
@@ -17,7 +18,7 @@ export const load: PageServerLoad = async ({ locals }) => {
       en: "",
       fr: ""
     }
-};
+  };
 
   if (!session) {
     return {
@@ -32,6 +33,9 @@ export const load: PageServerLoad = async ({ locals }) => {
       providerMap
     };
   }
+
+  preferences.user_id = session?.providerAccountId;
+  preferences.user_name = session.user.name;
 
   let is_subbed = 0;
 

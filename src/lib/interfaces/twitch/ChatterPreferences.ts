@@ -1,5 +1,6 @@
 export interface ChatterPreferences {
-  id: string;
+  user_id: string;
+  user_name: string;
   message_color: string;
   background_color: string;
   message_font: string;
