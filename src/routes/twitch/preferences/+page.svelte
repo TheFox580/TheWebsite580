@@ -12,7 +12,9 @@
 
     const french_tts_voices = [{lang: "", gender: "Défaut"}, {lang: "fr-BE-CharlineNeural", gender: "Femme"}, {lang: "fr-BE-GerardNeural", gender: "Homme"}, {lang: "fr-CA-SylvieNeural", gender: "Femme"}, {lang: "fr-CA-JeanNeural", gender: "Homme"}, {lang: "fr-CA-AntoineNeural", gender: "Homme"}, {lang: "fr-CA-ThierryNeural", gender: "Homme"}, {lang: "fr-CH-ArianeNeural", gender: "Femme"}, {lang: "fr-CH-FabriceNeural", gender: "Femme"}, {lang: "fr-FR-DeniseNeural", gender: "Femme"}, {lang: "fr-FR-HenriNeural", gender: "Homme"}, {lang: "fr-FR-AlainNeural", gender: "Homme"}, {lang: "fr-FR-BrigitteNeural", gender: "Femme"}, {lang: "fr-FR-CelesteNeural", gender: "Femme"}, {lang: "fr-FR-ClaudeNeural", gender: "Homme"}, {lang: "fr-FR-CoralieNeural", gender: "Femme"}, {lang: "fr-FR-EloiseNeural", gender: "Femme"}, {lang: "fr-FR-JaquelineNeural", gender: "Femme"}, {lang: "fr-FR-JeromeNeural", gender: "Homme"}, {lang: "fr-FR-JosephineNeural", gender: "Femme"}, {lang: "fr-FR-MauriceNeural", gender: "Homme"}, {lang: "fr-FR-YvesNeural", gender: "Homme"}, {lang: "fr-FR-YvetteNeural", gender: "Femme"}]
 
-    let preferences: ChatterPreferences = $state(data.preferences);
+    const tts_images = [{name: "Default", id: "normal"}, {name: "Furry", id: "furry"}]
+
+    let preferences: ChatterPreferences = $derived(data.preferences);
 
     const backend_url = dev ? "http://localhost:8787" : "https://backend.thefox580.me"
 
@@ -34,9 +36,14 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={preferences.message_font.replaceAll(" ", "+")}&display=swap">
     {/if}
     <title>Editing Chat Preferences</title>
+    <style>
+        html {
+            background-color: var(--color-mocha-bg);
+        }
+    </style>
 </svelte:head>
 
-<div class="w-full h-screen flex bg-mocha-bg text-mocha-text">
+<div class="w-full h-screen flex text-mocha-text">
 
     {#if !data.session || !data.session.provider === 'twitch-sub'}
         <div class="w-full flex flex-col justify-center items-center">
@@ -135,6 +142,19 @@
                         {/each}
                     </select>
                 </div>
+                <div class="flex flew-row items-center justify-center my-2">
+                    <span class="mr-2">TTS Image: </span>
+                    <select
+                        bind:value={preferences.tts_image}
+                        name="tts_image"
+                        id="tts_image"
+                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
+                    >
+                        {#each tts_images as tts_image}
+                            <option id="{tts_image.id}" value="{tts_image.id}">{tts_image.name}</option>
+                        {/each}
+                    </select>
+                </div>
                 <div class="flex flew-col items-center justify-center my-2">
                     <button
                         class="py-2 px-2 rounded-full cursor-pointer bg-green-500"
@@ -145,20 +165,26 @@
 
                 {#key preferences}
 
-                    <div style="background-color: {preferences.background_color};" class="w-auto flex flex-col mt-5 mx-2 p-2.5 border-red-500 border-4 rounded-2xl">
-                        <div class="w-full flex flex-row items-center justify-center">
-                            <div class="w-[{(28+2)*2}px] flex flex-row items-center justify-center mr-2">
-                                <img src="https://static-cdn.jtvnw.net/badges/v1/5527c58c-fb7d-422d-b71b-f309dcb85cc1/2" alt="Broadcaster badge" class="h-[28px] mr-1"/>
-                                {#if data.is_subbed}
-                                    <img src="https://static-cdn.jtvnw.net/badges/v1/9a2c846d-c5b9-41e8-b60c-7bcfc1cd0599/2" alt="1 month subscriber badge" class="h-[28px] mr-1"/>
-                                {/if}
+                    <div class="flex flex-row w-full items-center justify-center">
+
+                        <div style="background-color: {preferences.background_color}; border-color: {data.user_color}" class="w-auto flex flex-col mt-5 mx-2 p-2.5 border-4 rounded-2xl">
+                            <div class="w-full flex flex-row items-center justify-center">
+                                <div class="w-[{(28+2)*2}px] flex flex-row items-center justify-center mr-2">
+                                    <img src="https://static-cdn.jtvnw.net/badges/v1/5527c58c-fb7d-422d-b71b-f309dcb85cc1/2" alt="Broadcaster badge" class="h-[28px] mr-1"/>
+                                    {#if data.is_subbed}
+                                        <img src="https://static-cdn.jtvnw.net/badges/v1/9a2c846d-c5b9-41e8-b60c-7bcfc1cd0599/2" alt="1 month subscriber badge" class="h-[28px] mr-1"/>
+                                    {/if}
+                                </div>
+                                <p class="text-white text-xl border-4 rounded-xl px-2 py-1 mr-2 text-center items-center justify-center">They / Them</p>
+                                <p class="font-bold text-xl" style="color: {data.user_color}">{data.session.user.name}</p>
                             </div>
-                            <p class="text-white text-xl border-4 rounded-xl px-2 py-1 mr-2 text-center items-center justify-center">They / Them</p>
-                            <p class="text-red-500 font-bold text-xl">{data.session.user.name}</p>
+                            <div class="flex items-center justify-center text-center mt-2.5">
+                                <span style="color:{preferences.message_color}; {preferences.message_font !== "" ? `font-family: "${preferences.message_font}"` : ""}" class="text-center text-wrap wrap-anywhere mr-1 text-xl">This is an example message on the overlay <img class="inline-grid mr-2 h-[36px] align-middle" src="https://cdn.7tv.app/emote/01GYX4MQV80005HW5M02HH0TMX/3x.avif" alt="WAHOO Emote"></span>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-center text-center mt-2.5">
-                            <span style="color:{preferences.message_color}; {preferences.message_font !== "" ? `font-family: "${preferences.message_font}"` : ""}" class="text-center text-wrap wrap-anywhere mr-1 text-xl">This is an example message on the overlay <img class="inline-grid mr-2 h-[36px] align-middle" src="https://cdn.7tv.app/emote/01GYX4MQV80005HW5M02HH0TMX/3x.avif" alt="WAHOO Emote"></span>
-                        </div>
+
+                        <img src="/img/preferences/{preferences.tts_image}.png" alt="Your 'custom' TTS Image" class="mx-2 w-60"/>
+
                     </div>
                 {/key}
             </div>

@@ -8,4 +8,5 @@ export interface ChatterPreferences {
     fr: string;
     en: string;
   }
+  tts_image: string;
 }

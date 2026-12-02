@@ -17,7 +17,8 @@ export const load: PageServerLoad = async ({ locals }) => {
     tts_voice: {
       en: "",
       fr: ""
-    }
+    },
+    tts_image: "normal"
   };
 
   if (!session) {
@@ -38,6 +39,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   preferences.user_name = session.user.name;
 
   let is_subbed = 0;
+  let user_color = "oklch(63.7% 0.237 25.331)";
 
   for (const channel_id of ADMIN_TWITCH_IDS.split(" ")) {
     const check_sub = await fetch("https://api.twitch.tv/helix/subscriptions/user?broadcaster_id=" + channel_id + "&user_id=" + session?.providerAccountId, {
@@ -49,8 +51,20 @@ export const load: PageServerLoad = async ({ locals }) => {
     if (check_sub.ok) {
       is_subbed = parseInt((await check_sub.json()).data[0].tier[0]);
 
-      if (is_subbed >= 3) break;
+      if (is_subbed) break;
     }
+  }
+
+  const color = await fetch("https://api.twitch.tv/helix/chat/color?user_id=" + session?.providerAccountId, {
+    headers: {
+      "Authorization": "Bearer " + session.access_token,
+      "Client-Id": AUTH_TWITCH_SUB_ID
+    }
+  })
+
+  if (color.ok) {
+    const data = (await color.json()).data[0]
+    if (data.color) user_color = data.color
   }
 
   const client = new MongoClient(MONGO_DB_URL, {
@@ -79,5 +93,5 @@ export const load: PageServerLoad = async ({ locals }) => {
     await client.close();
     }
 
-  return { preferences, is_subbed };
+  return { preferences, is_subbed, user_color };
 };
