@@ -14,7 +14,8 @@
 
     const tts_images = [{name: "Default", id: "normal"}, {name: "Furry", id: "furry"}]
 
-    let preferences: ChatterPreferences = $derived(data.preferences);
+    let preferences: ChatterPreferences = $state(data.preferences);
+    let non_sub_width = $state(0);
 
     const backend_url = dev ? "http://localhost:8787" : "https://backend.thefox580.me"
 
@@ -80,80 +81,88 @@
             </div>
 
 
-            <div class="w-auto h-full flex flex-col items-center justify-center">
-                <div class="flex flew-row items-center justify-center my-2">
-                    <span class="mr-2">Message color: </span>
-                    <input
-                        class="cursor-pointer"
-                        type="color"
-                        bind:value={preferences.message_color}
-                        title="Change Message Color"
-                        />
-                </div>
-                <div class="flex flew-row items-center justify-center my-2">
-                    <span class="mr-2"
-                        title="{data.is_subbed ? "Change Background Color" : "You must be subscribed to change your background color"}">Background color*: </span>
-                    <input
-                        disabled={data.is_subbed ? "" : "disabled"}
-                        class="{data.is_subbed ? "cursor-pointer" : "cursor-not-allowed"}"
-                        type="color"
-                        bind:value={preferences.background_color}
-                        title="{data.is_subbed ? "Change Background Color" : "You must be subscribed to change your background color"}"
-                        />
-                </div>
-                <div class="flex flew-row items-center justify-center my-2">
-                    <a
-                        href="https://docs.google.com/document/d/18ij8A03lbyhuUOT2HQRJm3WmxGqWcNDemyyT7-3CsMY/edit?usp=sharing"
-                        target="_blank"
-                        class="mr-2 hover:underline"
-                        title="{data.is_subbed ? "Change Message Font" : "You must be subscribed to change your message font"}"
-                    >Message Font*: </a>
-                    <input
-                        disabled={data.is_subbed ? "" : "disabled"}
-                        class="border-mocha-border text-center border-2 rounded-full px-1 w-80 {data.is_subbed ? "" : "cursor-not-allowed"}"
-                        title="{data.is_subbed ? "Change Message Font" : "You must be subscribed to change your message font"}"
-                        type="text"
-                        bind:value={preferences.message_font}
-                    />
-                </div>
-                <div class="flex flew-row items-center justify-center my-2">
-                    <span class="mr-2">English TTS Voice: </span>
-                    <select
-                        bind:value={preferences.tts_voice.en}
-                        name="english_tts_voice"
-                        id="english_tts_voice"
-                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
-                    >
-                        {#each english_tts_voices as tts_voice}
-                            <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
-                        {/each}
-                    </select>
-                </div>
-                <div class="flex flew-row items-center justify-center my-2">
-                    <span class="mr-2">French TTS Voice: </span>
-                    <select
-                        bind:value={preferences.tts_voice.fr}
-                        name="english_tts_voice"
-                        id="english_tts_voice"
-                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
-                    >
-                        {#each french_tts_voices as tts_voice}
-                            <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
-                        {/each}
-                    </select>
-                </div>
-                <div class="flex flew-row items-center justify-center my-2">
-                    <span class="mr-2">TTS Image: </span>
-                    <select
-                        bind:value={preferences.tts_image}
-                        name="tts_image"
-                        id="tts_image"
-                        class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
-                    >
-                        {#each tts_images as tts_image}
-                            <option id="{tts_image.id}" value="{tts_image.id}">{tts_image.name}</option>
-                        {/each}
-                    </select>
+            <div class="w-auto h-full mt-25">
+                <div class="flex flex-col items-center">
+                    <h2 class="my-8 text-4xl">Chat Settings</h2>
+                    <div bind:clientWidth={non_sub_width}>
+                        <div class="w-full flex flew-row items-center justify-between my-2">
+                            <span class="mr-2">Message color: </span>
+                            <input
+                                class="cursor-pointer mx-2"
+                                type="color"
+                                bind:value={preferences.message_color}
+                                title="Change Message Color"
+                                />
+                        </div>
+                        <div class="flex flew-row items-center justify-between my-2">
+                            <span class="mr-2">TTS Image: </span>
+                            <select
+                                bind:value={preferences.tts_image}
+                                name="tts_image"
+                                id="tts_image"
+                                class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
+                            >
+                                {#each tts_images as tts_image}
+                                    <option id="{tts_image.id}" value="{tts_image.id}">{tts_image.name}</option>
+                                {/each}
+                            </select>
+                        </div>
+                        <div class="flex flew-row items-center justify-between my-2">
+                            <span class="mr-2">English TTS Voice: </span>
+                            <select
+                                bind:value={preferences.tts_voice.en}
+                                name="english_tts_voice"
+                                id="english_tts_voice"
+                                class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
+                            >
+                                {#each english_tts_voices as tts_voice}
+                                    <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
+                                {/each}
+                            </select>
+                        </div>
+                        <div class="flex flew-row items-center justify-between my-2">
+                            <span class="mr-2">French TTS Voice: </span>
+                            <select
+                                bind:value={preferences.tts_voice.fr}
+                                name="english_tts_voice"
+                                id="english_tts_voice"
+                                class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
+                            >
+                                {#each french_tts_voices as tts_voice}
+                                    <option id="{tts_voice.lang}" value="{tts_voice.lang}">{tts_voice.lang !== "" ? tts_voice.lang.split("-")[1] + " | " + tts_voice.lang.split("-")[2].split("Neural")[0] : tts_voice.lang} ({tts_voice.gender})</option>
+                                {/each}
+                            </select>
+                        </div>
+                    </div>
+                    <h2 class="my-8 text-4xl">Sub Only Settings</h2>
+                    <div style="width: {non_sub_width}px">
+                        <div class="flex flew-row items-center justify-between my-2">
+                            <span class="mr-2"
+                                title="{data.is_subbed ? "Change Background Color" : "You must be subscribed to change your background color"}">Background color*: </span>
+                            <input
+                                disabled={data.is_subbed ? "" : "disabled"}
+                                class="{data.is_subbed ? "cursor-pointer" : "cursor-not-allowed"} mx-2"
+                                type="color"
+                                bind:value={preferences.background_color}
+                                title="{data.is_subbed ? "Change Background Color" : "You must be subscribed to change your background color"}"
+                                />
+                        </div>
+                        <div class="flex flew-row items-center justify-between my-2">
+                            <a
+                                href="https://docs.google.com/document/d/18ij8A03lbyhuUOT2HQRJm3WmxGqWcNDemyyT7-3CsMY/edit?usp=sharing"
+                                target="_blank"
+                                class="mr-2 hover:underline"
+                                title="{data.is_subbed ? "Change Message Font" : "You must be subscribed to change your message font"}"
+                            >Message Font*: </a>
+                            <input
+                                disabled={data.is_subbed ? "" : "disabled"}
+                                class="border-mocha-border text-center border-2 rounded-full px-1 w-80 mx-2 {data.is_subbed ? "" : "cursor-not-allowed"}"
+                                title="{data.is_subbed ? "Change Message Font" : "You must be subscribed to change your message font"}"
+                                type="text"
+                                bind:value={preferences.message_font}
+                            />
+                        </div>
+                    </div>
                 </div>
                 <div class="flex flew-col items-center justify-center my-2">
                     <button
