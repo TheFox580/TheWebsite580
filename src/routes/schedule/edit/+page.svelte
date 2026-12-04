@@ -56,7 +56,7 @@
       const channel = (<HTMLInputElement>document.getElementById("channel")).value;
 
       if (title && category && time && estimated_length && image_name){
-        const stream: Stream = {
+        let stream: Stream = {
           category,
           channel,
           estimated_length,
@@ -65,7 +65,8 @@
           title,
           current_timezone
         }
-        await fetch(backend_url + "/api/schedule", {
+
+        const res = await fetch(backend_url + "/api/schedule", {
           method: "POST",
           headers: {
             "x-twitch-id": data.session.providerAccountId,
@@ -74,10 +75,20 @@
           },
           body: JSON.stringify(stream)
           });
-        next_streams.push(stream);
-        sortStreams();
 
-        message_added = `"${stream.title}" has been added. Check "Stream Schedule" to see it.`
+        if (res.ok){
+          const stream_id = (await res.json()).id;
+          stream.id = stream_id;
+
+          next_streams.push(stream);
+          sortStreams();
+
+          message_added = `"${stream.title}" has been added. Check "Stream Schedule" to see it.`
+        } else {
+          console.log(res.status);
+          console.log(res.statusText);
+          console.log(await res.json());
+        }
       }
     }
 
