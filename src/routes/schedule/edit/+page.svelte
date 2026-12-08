@@ -5,7 +5,8 @@
     import { getMonth } from "$lib/functions/utils/dateStuff";
     import { z } from "$lib/functions/utils/numberFormatting";
     import { dev } from "$app/environment";
-    import { Radio, RadioOff, Calendar } from "@o7/icon/lucide";
+    import { Radio, RadioOff, Calendar, ArrowUp10 } from "@o7/icon/lucide";
+    import { updated } from "$app/state";
 
     const { data } = $props<{
         data: PageData;
@@ -18,15 +19,18 @@
     const next_streams: Stream[] = $state(data.next_streams);
 
     let menu: string = $state("scheduled");
-    let message_added: string = $state("")
+    let message_added: string = $state("");
+    let message_edited: string = $state("");
 
-    const backend_url = dev ? "http://localhost:8787" : "https://backend.thefox580.me"
+    let edit: Stream | undefined = $state(undefined);
+
+    const backend_url = dev ? "http://localhost:8787" : "https://backend.thefox580.me";
 
     function formatDate(date: string): string{
       const now: Date = new Date();
       return date + ":00.000" + (-now.getTimezoneOffset() / 60 < 0
           ? ""
-          : "+" + z(-now.getTimezoneOffset() / 60) + ":" + z(Math.abs(now.getTimezoneOffset()) % 60))
+          : "+" + z(-now.getTimezoneOffset() / 60) + ":" + z(Math.abs(now.getTimezoneOffset()) % 60));
     }
 
     function sortStreams(){
@@ -42,6 +46,43 @@
     }
 
     sortStreams();
+
+    function update_edit(){
+
+      const edit_stream_box = (<HTMLSelectElement>document.getElementById("edit_stream"));
+
+      const found = next_streams.find((stream) => stream.id === edit_stream_box.options[edit_stream_box.selectedIndex].id); //This should always work?
+
+      if (!found) return
+
+      force_update_edit(found);
+    }
+
+    function force_update_edit(stream: Stream){
+
+      edit = stream;
+
+      const edit_stream_box = (<HTMLSelectElement>document.getElementById("edit_stream"));
+
+      for (const optionIndex in edit_stream_box.options){
+        const option = edit_stream_box.options[optionIndex];
+        if (option.text === `${stream.channel} | ${stream.category} - ${stream.title}`){
+          edit_stream_box.selectedIndex = parseInt(optionIndex);
+          break;
+        }
+      }
+
+      (<HTMLInputElement>document.getElementById("edit_title")).value = edit.title;
+      (<HTMLInputElement>document.getElementById("edit_category")).value = edit.category;
+
+      const start_time = new Date(edit.time*1000);
+
+      (<HTMLInputElement>document.getElementById("edit_stream-time")).value = `${start_time.getFullYear()}-${z(start_time.getMonth()+1)}-${z(start_time.getDate())}T${z(start_time.getHours())}:${z(start_time.getMinutes())}`; //"year-month-dayThour:minute" LOCAL TIME
+
+      (<HTMLInputElement>document.getElementById("edit_duration")).value = edit.estimated_length.toString();
+      (<HTMLInputElement>document.getElementById("edit_image")).value = edit.image_name;
+      (<HTMLInputElement>document.getElementById("edit_channel")).value = edit.channel;
+    }
 
     async function addStream(){
 
@@ -84,6 +125,58 @@
           sortStreams();
 
           message_added = `"${stream.title}" has been added. Check "Stream Schedule" to see it.`
+        } else {
+          console.log(res.status);
+          console.log(res.statusText);
+          console.log(await res.json());
+        }
+      }
+    }
+
+    async function editStream(){
+
+      if (!edit) return;
+
+      const title = (<HTMLInputElement>document.getElementById("edit_title")).value;
+      const category = (<HTMLInputElement>document.getElementById("edit_category")).value;
+
+      const stream_date = <HTMLInputElement>document.getElementById("edit_stream-time");
+      const time = new Date(formatDate(stream_date.value)).getTime()/1000;
+
+      const estimated_length = parseInt((<HTMLInputElement>document.getElementById("edit_duration")).value)
+      const image_name = (<HTMLInputElement>document.getElementById("edit_image")).value;
+      const channel = (<HTMLInputElement>document.getElementById("edit_channel")).value;
+
+      if (title && category && time && estimated_length && image_name){
+        edit = {
+          category,
+          channel,
+          estimated_length,
+          id: edit.id,
+          image_name,
+          time,
+          title,
+          current_timezone
+        }
+
+        const res = await fetch(backend_url + "/api/schedule", {
+          method: "PATCH",
+          headers: {
+            "x-twitch-id": data.session.providerAccountId,
+            "x-twitch-access-token": data.session.access_token,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(edit)
+          });
+
+        if (res.ok){
+          const found = next_streams.findIndex((stream) => stream.id === edit?.id);
+
+          next_streams[found] = edit
+
+          sortStreams();
+
+          message_edited = `"${edit.title}" has been edited. Check "Stream Schedule" to see it.`
         } else {
           console.log(res.status);
           console.log(res.statusText);
@@ -147,7 +240,7 @@
               menu = "editing";
               message_added = "";
             }}
-        >Edit Streams</button>
+        >Add/Edit Streams</button>
     </div>
     <div class="w-auto h-auto">
         {#if menu === "scheduled"}
@@ -186,8 +279,6 @@
                                   current_streams.splice(index, 1);
                                   sortStreams();
                               }}>Delete Stream</button>
-                              <button class="bg-blue-600 py-4 px-2 mx-2 my-3 rounded-xl cursor-pointer h-full text-white" onclick={() => {
-                              }}>Edit Stream</button>
                           </div>
                         </div>
                     {/each}
@@ -221,6 +312,10 @@
                                     sortStreams();
                                 }}>Delete Stream</button>
                                 <button class="bg-blue-600 py-4 px-2 mx-2 my-3 rounded-xl cursor-pointer h-full text-white" onclick={() => {
+                                  menu = "editing";
+                                  setTimeout(() => {
+                                    force_update_edit(stream);
+                                  }, 10);
                                 }}>Edit Stream</button>
                             </div>
                           </div>
@@ -254,111 +349,225 @@
                                     old_streams.splice(index, 1);
                                     sortStreams();
                                 }}>Delete Stream</button>
-                                <button class="bg-blue-600 py-4 px-2 mx-2 my-3 rounded-xl cursor-pointer h-full text-white" onclick={() => {
-                                }}>Edit Stream</button>
                             </div>
                           </div>
                       {/each}
                   </div>
           </div>
         {:else}
-            <div class="w-full h-full flex flex-col items-center justify-center">
-              <div class="w-120 h-full flex flex-col items-center justify-center">
-                  <p class="text-4xl my-5">Add a new stream:</p>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="title">Title : </label>
-                      <input
-                          type="text"
-                          placeholder="Stream Title"
-                          id="title"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
-                  </div>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="category">Category : </label>
-                      <input
-                          type="text"
-                          placeholder="Category from Twitch"
-                          id="category"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
-                  </div>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="stream-time">Stream time : </label>
-                      <input
-                          type="datetime-local"
-                          placeholder="Stream Time"
-                          id="stream-time"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
-                  </div>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="duration"
-                          >Estimated Duration (in minutes) :</label
+            <div class="w-full h-full flex flex-row items-center justify-between mt-20">
+                <div class="w-full h-full flex flex-col items-center justify-center mx-5">
+                  <div class="w-120 h-full flex flex-col items-center justify-center">
+                      <p class="text-4xl my-5">Add a new stream:</p>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
                       >
-                      <input
-                          type="numeric"
-                          placeholder="Estimated duration"
-                          id="duration"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
+                          <label for="title">Title : </label>
+                          <input
+                              type="text"
+                              placeholder="Stream Title"
+                              id="title"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="category">Category : </label>
+                          <input
+                              type="text"
+                              placeholder="Category from Twitch"
+                              id="category"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="stream-time">Stream time : </label>
+                          <input
+                              type="datetime-local"
+                              placeholder="Stream Time"
+                              id="stream-time"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="duration"
+                              >Estimated Duration (in minutes) :</label
+                          >
+                          <input
+                              type="numeric"
+                              placeholder="Estimated duration"
+                              id="duration"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="image">Image name : </label>
+                          <input
+                              type="text"
+                              placeholder="Image from /static/img"
+                              id="image"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="channel">Channel name : </label>
+                          <input
+                              type="text"
+                              placeholder="Twitch Username"
+                              id="channel"
+                              value=""
+                              required
+                              class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                          />
+                      </div>
                   </div>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="image">Image name : </label>
-                      <input
-                          type="text"
-                          placeholder="Image from /static/img"
-                          id="image"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
+                  <div class="flex flex-col justify-center items-center mx-2">
+                      <button
+                          title="Add stream"
+                          class="cursor-pointer px-3 py-1 bg-green-600 text-white rounded-2xl mt-2"
+                          onclick={async () => {
+                            await addStream();
+                          }}
+                          >Add stream</button
+                      >
+                      {#if message_added}
+                          <p class="text-2xl text-mocha-green py-2">{message_added}</p>
+                      {/if}
                   </div>
-                  <div
-                      class="flex flex-row justify-between items-center w-full"
-                  >
-                      <label for="channel">Channel name : </label>
-                      <input
-                          type="text"
-                          placeholder="Twitch Username"
-                          id="channel"
-                          value=""
-                          required
-                          class="border-mocha-border border-2 rounded-xl my-1 p-1"
-                      />
-                  </div>
-              </div>
-              <div class="flex flex-col justify-center items-center mx-2">
-                  <button
-                      title="Add stream"
-                      class="cursor-pointer px-3 py-1 bg-green-600 text-white rounded-2xl mt-2"
-                      onclick={async () => {
-                        await addStream();
-                      }}
-                      >Add stream</button
-                  >
-                  {#if message_added}
-                      <p class="text-2xl text-mocha-green py-2">{message_added}</p>
-                  {/if}
-              </div>
+                </div>
+                <div class="w-full h-full flex flex-col items-center justify-center mx-5">
+                  <div class="w-120 h-full flex flex-col items-center justify-center">
+                      <p class="text-4xl my-5">Edit a stream:</p>
+                      <div
+                          class="flex flex-row justify-between items-center w-full"
+                      >
+                          <label for="edit_stream">Stream : </label>
+                          <select
+                              value=""
+                              name="edit_stream"
+                              id="edit_stream"
+                              class="text-center text-xl border-2 border-mocha-border w-80 rounded-full mx-2"
+                              onchange={update_edit}
+                          >
+                              {#each next_streams as stream}
+                                  <option id="{stream.id ? stream.id : `${stream.channel}_${stream.category}_${stream.title}`}" value="{stream.channel}_{stream.category}_{stream.title}">{stream.channel} | {stream.category} - {stream.title}</option>
+                              {/each}
+                          </select>
+                      </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_title">Title : </label>
+                            <input
+                                type="text"
+                                placeholder="Stream Title"
+                                id="edit_title"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_category">Category : </label>
+                            <input
+                                type="text"
+                                placeholder="Category from Twitch"
+                                id="edit_category"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_stream-time">Stream time : </label>
+                            <input
+                                type="datetime-local"
+                                placeholder="Stream Time"
+                                id="edit_stream-time"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_duration"
+                                >Estimated Duration (in minutes) :</label
+                            >
+                            <input
+                                type="numeric"
+                                placeholder="Estimated duration"
+                                id="edit_duration"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_image">Image name : </label>
+                            <input
+                                type="text"
+                                placeholder="Image from /static/img"
+                                id="edit_image"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                        <div
+                            class="flex flex-row justify-between items-center w-full"
+                        >
+                            <label for="edit_channel">Channel name : </label>
+                            <input
+                                type="text"
+                                placeholder="Twitch Username"
+                                id="edit_channel"
+                                value=""
+                                required
+                                class="border-mocha-border border-2 rounded-xl my-1 p-1"
+                            />
+                        </div>
+                      </div>
+                      <div class="flex flex-col justify-center items-center mx-2">
+                          <button
+                              title="Edit stream"
+                              class="cursor-pointer px-3 py-1 bg-green-600 text-white rounded-2xl mt-2"
+                              onclick={async () => {
+                                await editStream();
+                              }}
+                              >Edit stream</button
+                          >
+                          {#if message_edited}
+                              <p class="text-2xl text-mocha-green py-2">{message_edited}</p>
+                          {/if}
+                      </div>
+                </div>
             </div>
         {/if}
     </div>
