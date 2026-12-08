@@ -7,13 +7,18 @@
     import { AudioLinesOff, Play } from "@o7/icon/lucide";
 
     let musicData: MusicData = $state(null);
-    let ws : WebSocket = $state();
+    let ws : WebSocket | null = $state(null);
 
     let cover: null | HTMLImageElement = $state(null);
     let cover_rotation: number = $state(0);
 
     onMount(() => {
+      window.addEventListener("beforeunload", () => {
+        if (ws) ws.close();
+      })
+
         if (!ws){
+
             ws = new WebSocket("wss://music.thefox580.me/api/v1/ws");
 
             ws.addEventListener("message", (event) => {
@@ -44,6 +49,14 @@
                     musicData.shuffle = wsData.shuffle;
                 }
             });
+
+            ws.addEventListener("error", () => {
+              if (ws) ws.close()
+            })
+
+            ws.addEventListener("close", () => {
+              ws = null;
+            })
 
             setInterval(() => {
               if (cover){
