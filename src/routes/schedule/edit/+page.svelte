@@ -118,8 +118,10 @@
           });
 
         if (res.ok){
-          const stream_id = (await res.json()).id;
-          stream.id = stream_id;
+          if (res.status === 200){
+            const stream_id = (await res.json()).id;
+            stream.id = stream_id;
+          }
 
           next_streams.push(stream);
           sortStreams();
