@@ -313,12 +313,14 @@
                                     next_streams.splice(index, 1);
                                     sortStreams();
                                 }}>Delete Stream</button>
-                                <button class="bg-blue-600 py-4 px-2 mx-2 my-3 rounded-xl cursor-pointer h-full text-white" onclick={() => {
-                                  menu = "editing";
-                                  setTimeout(() => {
-                                    force_update_edit(stream);
-                                  }, 10);
-                                }}>Edit Stream</button>
+                                {#if stream.id}
+                                    <button class="bg-blue-600 py-4 px-2 mx-2 my-3 rounded-xl cursor-pointer h-full text-white" onclick={() => {
+                                      menu = "editing";
+                                      setTimeout(() => {
+                                        force_update_edit(stream);
+                                      }, 10);
+                                    }}>Edit Stream</button>
+                                {/if}
                             </div>
                           </div>
                       {/each}
@@ -471,7 +473,9 @@
                               onchange={update_edit}
                           >
                               {#each next_streams as stream}
-                                  <option id="{stream.id ? stream.id : `${stream.channel}_${stream.category}_${stream.title}`}" value="{stream.channel}_{stream.category}_{stream.title}">{stream.channel} | {stream.category} - {stream.title}</option>
+                                  {#if stream.id}
+                                      <option id="{stream.id ? stream.id : `${stream.channel}_${stream.category}_${stream.title}`}" value="{stream.channel}_{stream.category}_{stream.title}">{stream.channel} | {stream.category} - {stream.title}</option>
+                                  {/if}
                               {/each}
                           </select>
                       </div>
