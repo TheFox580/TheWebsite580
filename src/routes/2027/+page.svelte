@@ -407,6 +407,7 @@
     }
 
     function totalDaysSince0(): number{
+      if (now.getFullYear() < 2027) return 0;
       let days = 0;
       for (const month of streams){
         if (getMonthNumber(month.month) < now.getMonth()) days += month.days.length;
