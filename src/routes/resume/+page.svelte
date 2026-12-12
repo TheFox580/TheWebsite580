@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { AtSign, Globe, Car } from "@o7/icon/lucide";
+    import { AtSign, Globe, Car, Download } from "@o7/icon/lucide";
 
     const birth = new Date(1141491600000);
     const diff = new Date(new Date().getTime()-birth.getTime());
@@ -11,12 +11,12 @@
 
 <svelte:head>
     <link rel="stylesheet" href="/styles/cv/cv.css" />
-    <title>Elliot Defrance | CV</title>
+    <title>Elliot Defrance | Resume</title>
 </svelte:head>
 
 {#if false}
-    <a class="fixed bottom-0 left-0 m-3 rounded-full bg-white p-2 cursor-pointer" aria-label="Télécharger le CV" href="/other/cv/CV_Elliot_Defrance_FR.pdf" download target="_blank" title="Télécharger le CV">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" color="black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+    <a class="fixed bottom-0 left-0 m-3 rounded-full bg-white p-2 cursor-pointer text-black" aria-label="Download Resume" href="/other/cv/CV_Elliot_Defrance_EN.pdf" download target="_blank" title="Download Resume">
+        <Download/>
     </a>
 {/if}
 
@@ -28,7 +28,7 @@
             <br class="mt-10"/>
             <h2 class="text-3xl">3rd year of Computer Science</h2>
             <br class="mt-5"/>
-            <h3 class="text-2xl text-justify px-2">Currently searching for a 2-month intership (March 14th to May 22nd 2026) in Computer Science to get my degree as well as a professional experience to prepare myself for the work life.</h3>
+            <h3 class="text-2xl text-justify px-2">Currently searching for a 2-month intership (March 14th to May 22nd 2027) in Computer Science to get my degree as well as a professional experience to prepare myself for the work life.</h3>
             <br class="mt-15"/>
             <div class="w-full flex flex-col items-start justify-start px-2">
                 <div class="flex flex-row text-wrap wrap-break-word mb-2">

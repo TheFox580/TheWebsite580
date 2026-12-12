@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { AtSign, Globe, Car } from "@o7/icon/lucide";
+    import { AtSign, Globe, Car, Download } from "@o7/icon/lucide";
 
     const birth = new Date(1141491600000);
     const diff = new Date(new Date().getTime()-birth.getTime());
@@ -14,8 +14,8 @@
     <title>Elliot Defrance | CV</title>
 </svelte:head>
 
-<a class="fixed bottom-0 left-0 m-3 rounded-full bg-white p-2 cursor-pointer" aria-label="Télécharger le CV" href="/other/cv/CV_Elliot_Defrance_FR.pdf" download target="_blank" title="Télécharger le CV">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" color="black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+<a class="fixed bottom-0 left-0 m-3 rounded-full bg-white p-2 cursor-pointer text-black" aria-label="Télécharger le CV" href="/other/cv/CV_Elliot_Defrance_FR.pdf" download target="_blank" title="Télécharger le CV">
+    <Download/>
 </a>
 
 <div class="w-screen h-full flex flex-row items-stretch justify-center">
@@ -26,7 +26,7 @@
             <br class="mt-10"/>
             <h2 class="text-3xl">Etudiant en 3ème année de Licence Informatique</h2>
             <br class="mt-5"/>
-            <h3 class="text-2xl text-justify px-2">Actuellement en recherche d'un stage de 2 mois (14 mars au 22 mai 2026) en Informatique pour compléter mes études et obtenir ma licence en plus d'obtenir une expérience professionnelle pour me préparer au monde du travail dans ce domaine.</h3>
+            <h3 class="text-2xl text-justify px-2">Actuellement en recherche d'un stage de 2 mois (14 mars au 22 mai 2027) en Informatique pour compléter mes études et obtenir ma licence en plus d'obtenir une expérience professionnelle pour me préparer au monde du travail dans ce domaine.</h3>
             <br class="mt-15"/>
             <div class="w-full flex flex-col items-start justify-start px-2">
                 <div class="flex flex-row text-wrap wrap-break-word mb-2">
