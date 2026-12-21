@@ -9,6 +9,8 @@
 
     const client = new Client();
 
+    const IP_WHITELIST: string[] = ["archipelago.gg", "archipelago.today", "archipelago.thefox580.me"]
+
     let with_tracker: boolean = $state(true);
 
     let login_status: boolean = $state(false);
@@ -65,7 +67,7 @@
             error_message = undefined;
             client
                 .login(
-                    `ws${["archipelago.gg", "archipelago.today"].includes(host) ? "s" : ""}://${host}:${port}`,
+                    `ws${IP_WHITELIST.includes(host) ? "s" : ""}://${host}:${port}`,
                     username,
                     "",
                     {
