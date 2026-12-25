@@ -8,9 +8,7 @@
     import { Radio, RadioOff, Calendar, ArrowUp10 } from "@o7/icon/lucide";
     import { updated } from "$app/state";
 
-    const { data } = $props<{
-        data: PageData;
-    }>();
+    const { data }: { data: PageData } = $props();
 
     const current_timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 

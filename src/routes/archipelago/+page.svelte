@@ -21,9 +21,7 @@
     let completed: number = $state(0);
     let to_complete: number = $state(0);
 
-    let { hints_info = $bindable() } = $props<{
-        hints_info: HintsInfo;
-    }>();
+    let { hints_info = $bindable() }: {hints_info: HintsInfo} = $props();
 
     hints_info = { hint_cost: 0, hint_points: 0 };
 
